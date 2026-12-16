@@ -1,0 +1,66 @@
+import { useRef, useState } from 'react'
+import { PatientView } from './PatientView'
+import { SupporterView } from './SupporterView'
+import { reset } from './store'
+import { LEAFLET, NHS } from './symptoms'
+
+const SOURCES = [
+  { label: 'WHO fact sheet, Tuberculosis (12 November 2026)', url: 'https://www.who.int/news-room/fact-sheets/detail/tuberculosis' },
+  { label: 'WHO, Global tuberculosis report 2026', url: 'https://www.who.int/teams/global-programme-on-tuberculosis-and-lung-health/tb-reports/global-tuberculosis-report-2026' },
+  { label: 'WHO operational handbook, drug-susceptible TB treatment', url: 'https://iris.who.int/server/api/core/bitstreams/6726d650-9a19-46b4-8dbb-3ea8108f60fe/content' },
+  LEAFLET,
+  NHS,
+]
+
+export default function App() {
+  // Wide screens show both sides at once; phones show one and use this switch.
+  const [side, setSide] = useState<'patient' | 'supporter'>('patient')
+  const [round, setRound] = useState(0)
+  const about = useRef<HTMLDialogElement>(null)
+
+  return (
+    <div className="app" data-side={side}>
+      <header>
+        <strong className="brand">Telan</strong>
+        <span className="sample">Sample data<span>, no real patients</span></span>
+        <nav className="sides" aria-label="Choose a side">
+          <button aria-pressed={side === 'patient'} onClick={() => setSide('patient')}>Patient</button>
+          <button aria-pressed={side === 'supporter'} onClick={() => setSide('supporter')}>Supporter</button>
+        </nav>
+        <button className="link" onClick={() => about.current?.showModal()}>About</button>
+        <button className="link" onClick={() => { reset(); setRound(round + 1) }}>Reset</button>
+      </header>
+      <main key={round}>
+        <PatientView />
+        <SupporterView />
+      </main>
+
+      <dialog ref={about} className="about" onClick={(e) => e.target === about.current && about.current?.close()}>
+        <div className="sheet-in">
+          <h2>Six months, one pill pack at a time</h2>
+          <p>
+            About 10.6 million people fell ill with tuberculosis in 2025 and 1.13 million died. One in ten of those who fell
+            ill lives in Indonesia, second only to India. TB is curable, but the medicine has to be taken every day for
+            months, and stopping early can make the bacteria resistant.
+          </p>
+          <p>
+            WHO guidance relies on a treatment supporter who sees the patient daily, in person or by video. In Indonesia
+            that person is the PMO, Pengawas Menelan Obat. Telan, the Indonesian word for “swallow”, gives the pair one shared pill pack.
+          </p>
+          <p>
+            <strong>What this is not.</strong> Telan records and reminds. It gives no medical advice and does not diagnose or
+            change treatment. The 168-day plan is a sample of the common six-month course; a real plan comes from a clinic.
+          </p>
+          <p>
+            <strong>Your data.</strong> This prototype has no server. Photos and records stay in this browser, so both sides
+            run on one device here. Every patient is invented.
+          </p>
+          <ul>
+            {SOURCES.map((s) => <li key={s.url}><a href={s.url} target="_blank" rel="noreferrer">{s.label}</a></li>)}
+          </ul>
+          <button className="link close" onClick={() => about.current?.close()}>Close</button>
+        </div>
+      </dialog>
+    </div>
+  )
+}
