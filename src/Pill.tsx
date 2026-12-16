@@ -1,4 +1,6 @@
+import { useContext } from 'react'
 import { addDays, cellState, PACK_SIZE, PACKS, planDay, type CellState, type Patient } from './plan'
+import { Deep } from './ui'
 
 const WORDS: Record<CellState, string> = {
   taken: 'dose confirmed',
@@ -12,7 +14,7 @@ export const shortDate = (key: string) => {
   return new Date(y, m - 1, d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
 }
 
-const weekday = (key: string) => {
+export const weekday = (key: string) => {
   const [y, m, d] = key.split('-').map(Number)
   return new Date(y, m - 1, d).toLocaleDateString('en-GB', { weekday: 'short' })
 }
@@ -106,6 +108,18 @@ export function PackHead({ patient, index }: { patient: Patient; index: number }
 /** A printed card holding a foil sheet of 28 doses, four tear-off weeks of seven. */
 export function Pack({ patient, index, today, printed }: { patient: Patient; index: number; today: string; printed?: boolean }) {
   const first = index * PACK_SIZE
+  if (useContext(Deep))
+    // The scene draws the pack here. The same 28 days stay in the page as text for screen readers.
+    return (
+      <div className="slot" data-pack={`${patient.id}:${index}`} data-mode={printed ? 'hero' : 'sheet'}>
+        <ul className="sr" aria-label={`Pack ${index + 1} of ${PACKS}`}>
+          {Array.from({ length: PACK_SIZE }, (_, i) => {
+            const day = first + i + 1
+            return <li key={day}>Day {day}, {shortDate(addDays(patient.start, day - 1))}: {WORDS[cellState(patient, day, today)]}</li>
+          })}
+        </ul>
+      </div>
+    )
   return (
     <div className={printed ? 'card printed' : 'card'}>
       <PackHead patient={patient} index={index} />

@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { useContext, useEffect, useRef, useState } from 'react'
 import { PACK_SIZE, PACKS, PLAN_DAYS, planDay, reminderFile, tally } from './plan'
 import { Journey, Pack, SamplePhoto } from './Pill'
 import { SYMPTOMS } from './symptoms'
 import { ME, update, usePatients } from './store'
-import { SUPPORTER, time, useToday } from './ui'
+import { Deep, SUPPORTER, time, useToday } from './ui'
 
 /** Redrawing on a canvas shrinks the photo and drops its metadata, including any GPS position. */
 const shrink = async (file: File) => {
@@ -21,12 +21,18 @@ const greeting = () => {
   return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'
 }
 
-type Sheet = 'dose' | 'feel' | 'remind' | null
+type Sheet = 'feel' | 'remind' | null
 
-export function PatientView() {
+export function PatientView({ dosing, setDosing }: { dosing: boolean; setDosing: (on: boolean) => void }) {
   const me = usePatients().find((p) => p.id === ME)!
   const today = useToday()
+  const deep = useContext(Deep)
   const [sheet, setSheet] = useState<Sheet>(null)
+
+  const close = () => {
+    setDosing(false)
+    setSheet(null)
+  }
 
   const day = planDay(me, today)
   const dose = me.doses[today]
@@ -34,24 +40,30 @@ export function PatientView() {
   const pack = Math.floor((day - 1) / PACK_SIZE)
   const left = PLAN_DAYS - day + (dose ? 0 : 1)
 
+  // The button that was used is gone afterwards, so keyboard focus moves to the one in its place.
+  const act = useRef<HTMLDivElement>(null)
+  const refocus = () => requestAnimationFrame(() => act.current?.querySelector('button')?.focus({ preventScroll: true }))
+
   const confirm = (photo: string | null) =>
     update(me.id, (p) => ({
       ...p,
       nudgedAt: null,
       doses: { ...p.doses, [today]: { at: new Date().toISOString(), photo } },
     }))
-  const undo = () =>
+  const undo = () => {
     update(me.id, (p) => {
       const { [today]: _, ...doses } = p.doses
       return { ...p, doses }
     })
+    refocus()
+  }
 
   return (
     <section className="patient" aria-label="Patient view">
       <div className="top">
         <p className="hello">{greeting()}, {me.name}</p>
         <h1>
-          Day {day} <small>of {PLAN_DAYS}</small>
+          <span>Day</span> {day} <small>of {PLAN_DAYS}</small>
         </h1>
       </div>
 
@@ -62,8 +74,10 @@ export function PatientView() {
       )}
 
       <Pack patient={me} index={pack} today={today} printed />
+      {/* Holding today's pill does what the button below does, so assistive tech only meets the button. */}
+      {deep && !dose && <button className="press" data-press hidden tabIndex={-1} aria-hidden="true" onContextMenu={(e) => e.preventDefault()} />}
 
-      <div className="act" aria-live="polite">
+      <div className="act" aria-live="polite" ref={act}>
         {dose ? (
           <div className="done">
             <div>
@@ -73,7 +87,7 @@ export function PatientView() {
             <button className="link" onClick={undo}>Undo</button>
           </div>
         ) : (
-          <button className="primary" onClick={() => setSheet('dose')}>Take today’s dose</button>
+          <button className="primary" onClick={() => setDosing(true)}>Take today’s dose</button>
         )}
       </div>
 
@@ -84,8 +98,8 @@ export function PatientView() {
         <button onClick={() => setSheet('remind')}>Daily reminder</button>
       </div>
 
-      <Dialog open={sheet !== null} onClose={() => setSheet(null)}>
-        {sheet === 'dose' && <DoseSheet onConfirm={confirm} onClose={() => setSheet(null)} />}
+      <Dialog open={dosing || sheet !== null} onClose={close}>
+        {dosing && <DoseSheet onConfirm={confirm} onClose={() => { close(); refocus() }} />}
         {sheet === 'feel' && (
           <FeelSheet
             onReport={(symptom) =>

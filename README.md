@@ -4,7 +4,9 @@ A daily dose companion for people on tuberculosis treatment, and for the treatme
 
 Live demo: https://gianneangely.github.io/telan/
 
-![Patient pack on the left, treatment supporter board on the right](docs/desktop.png)
+![Ayu's pill pack, day 34 of 168](docs/patient.png)
+
+![The treatment supporter's table, with the packs that need attention lifted to the front](docs/supporter.png)
 
 *Telan* is the Indonesian word for "swallow". In Indonesia a treatment supporter is called a PMO, *Pengawas Menelan Obat*.
 
@@ -16,21 +18,25 @@ WHO guidance relies on a treatment supporter who sees the patient daily and pass
 
 ## How it works
 
-The interface is a pill pack. A dose that was taken leaves torn foil. A dose nobody confirmed is a pill still sitting in the pack.
+The interface is a pill pack, drawn in 3D on one table. A dose that was taken leaves torn foil. A dose nobody confirmed is a pill still sitting in the pack.
 
 **Patient**
 
-- Photographs the pills in the hand, swallows them, and watches today's pill leave the pack
+- Holds today's pill or uses the button, photographs the pills in the hand, swallows them, and watches today's pill leave the pack. Undo puts it back
 - Reports a symptom in two taps and gets wording taken from published patient leaflets
 - Adds a daily alarm to the phone's own calendar. It only says "Daily reminder", because stigma can keep people from finishing treatment [6]
 
 **Treatment supporter**
 
-- Opens a board sorted by who needs attention: urgent symptom, two or more missed days in a row, waiting, confirmed
+- Sees everybody's current pack on the table, with the people who need attention lifted to the front: urgent symptom first, then two or more missed days in a row
 - Opens one person to see all 168 days, recent photos, symptom reports and contacts
 - Logs a call, a visit or a clinic trip, or sends a nudge
 
-Wide screens show both sides at once. Two windows in the same browser also stay in step.
+One switch moves between the two sides. Two windows in the same browser stay in step.
+
+### Without 3D
+
+Devices without WebGL 2, or too slow for it, get a plain design with the same features. Add `?simple` to the address to see it. On wide screens it shows both sides at once. The 3D scene also follows the reduced motion setting. Every day of every pack is in the page as text, and everything works from the keyboard.
 
 ## No real patient data
 
@@ -62,10 +68,12 @@ npm run build
 | `src/symptoms.ts` | Symptom wording with its source |
 | `src/store.ts` | Sample data and local storage |
 | `src/PatientView.tsx`, `src/SupporterView.tsx` | The two sides |
+| `src/scene.ts`, `src/Table.tsx` | The 3D packs, fitted into the page layout and loaded on demand |
+| `src/Pill.tsx` | The pill pack of the plain design, and the text version of each pack |
 
 ## Built with
 
-React, TypeScript, Vite, Vitest, GitHub Pages. Typefaces: Bricolage Grotesque and Atkinson Hyperlegible Next, through Fontsource. Icons and pill graphics were drawn for this project.
+React, three.js, TypeScript, Vite, Vitest, GitHub Pages. Typefaces: Bricolage Grotesque and Atkinson Hyperlegible Next, through Fontsource. The 3D packs, textures, icons and pill graphics were made in code for this project.
 
 ## Sources
 

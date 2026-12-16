@@ -2,8 +2,10 @@ import { useRef, useState } from 'react'
 import { PatientView } from './PatientView'
 import { SupporterView } from './SupporterView'
 import { FoilDefs } from './Pill'
+import { canDraw, Table } from './Table'
 import { reset } from './store'
 import { LEAFLET, NHS } from './symptoms'
+import { Deep } from './ui'
 
 const SOURCES = [
   { label: 'WHO fact sheet, Tuberculosis (12 November 2026)', url: 'https://www.who.int/news-room/fact-sheets/detail/tuberculosis' },
@@ -14,13 +16,17 @@ const SOURCES = [
 ]
 
 export default function App() {
-  // Wide screens show both sides at once; phones show one and use this switch.
+  const [deep, setDeep] = useState(canDraw)
+  const [dosing, setDosing] = useState(false)
+  // The 3D table shows one side at a time. The plain design shows both on wide screens, one on phones.
   const [side, setSide] = useState<'patient' | 'supporter'>('patient')
   const [round, setRound] = useState(0)
   const about = useRef<HTMLDialogElement>(null)
 
   return (
-    <div className="app" data-side={side}>
+    <Deep value={deep}>
+    <div className={deep ? 'app deep' : 'app'} data-side={side}>
+      {deep && <Table dent={dosing} onPress={() => setDosing(true)} onFail={() => setDeep(false)} />}
       <FoilDefs />
       <header>
         <strong className="brand">Telan</strong>
@@ -29,7 +35,7 @@ export default function App() {
         <button className="link" onClick={() => { reset(); setRound(round + 1) }}>Reset</button>
       </header>
       <main key={round}>
-        <PatientView />
+        <PatientView dosing={dosing} setDosing={setDosing} />
         <SupporterView />
       </main>
       <nav className="sides" aria-label="Choose a side">
@@ -70,5 +76,6 @@ export default function App() {
         </div>
       </dialog>
     </div>
+    </Deep>
   )
 }

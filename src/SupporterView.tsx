@@ -1,12 +1,12 @@
-import { useState } from 'react'
+import { useContext, useState } from 'react'
 import {
-  addDays, contactedToday, dayKey, missedRun, openUrgentReport, PACKS, PLAN_DAYS, planDay, statusOf, tally,
+  addDays, contactedToday, dayKey, missedRun, openUrgentReport, PACK_SIZE, PACKS, PLAN_DAYS, planDay, statusOf, tally,
   type Contact, type Patient, type Status,
 } from './plan'
 import { Pack, Pill, SamplePhoto, shortDate, Strip } from './Pill'
 import { isUrgent } from './symptoms'
 import { update, usePatients } from './store'
-import { SUPPORTER, time, useToday } from './ui'
+import { Deep, SUPPORTER, time, useToday } from './ui'
 
 const ORDER: Status[] = ['clinic', 'follow', 'waiting', 'taken']
 
@@ -23,7 +23,12 @@ export function SupporterView() {
   const today = useToday()
   const patients = usePatients()
   const [openId, setOpenId] = useState<string>()
+  const show = (id?: string) => {
+    setOpenId(id)
+    scrollTo(0, 0)
+  }
   const open = patients.find((p) => p.id === openId)
+  const deep = useContext(Deep)
 
   const rows = patients
     .map((p) => ({ p, status: statusOf(p, today, isUrgent) }))
@@ -34,13 +39,14 @@ export function SupporterView() {
     <section className="supporter" aria-label="Treatment supporter view">
       <div className="board">
       {open ? (
-        <Detail p={open} today={today} onBack={() => setOpenId(undefined)} />
+        <Detail p={open} today={today} onBack={() => show()} />
       ) : (
         <>
           <p className="hello">{SUPPORTER}, treatment supporter (PMO in Indonesia)</p>
           <h1>
             {need === 0 ? 'Nobody needs a call right now' : `${need} ${need === 1 ? 'person needs' : 'people need'} you today`}
           </h1>
+          {deep ? <Packs rows={rows} today={today} onOpen={show} /> : <>
           <div className="cols" aria-hidden="true">
             <span />
             <div>
@@ -57,7 +63,7 @@ export function SupporterView() {
               const seen = (status === 'clinic' || status === 'follow') && contactedToday(p, today)
               return (
                 <li key={p.id}>
-                  <button className={`row s-${status}`} onClick={() => setOpenId(p.id)}>
+                  <button className={`row s-${status}`} onClick={() => show(p.id)}>
                     <span className="who">
                       <strong>{p.name}</strong>
                       <span>Day {planDay(p, today)}</span>
@@ -72,6 +78,7 @@ export function SupporterView() {
               )
             })}
           </ul>
+          </>}
           <p className="legend">
             <Pill state="missed" /> A pill left in the strip is a day nobody confirmed.
           </p>
@@ -79,6 +86,37 @@ export function SupporterView() {
       )}
       </div>
     </section>
+  )
+}
+
+/** Everybody's current pack on the table, the ones that need somebody lifted to the front. */
+function Packs({ rows, today, onOpen }: { rows: { p: Patient; status: Status }[]; today: string; onOpen: (id: string) => void }) {
+  const urgent = rows.filter((r) => (r.status === 'clinic' || r.status === 'follow') && !contactedToday(r.p, today))
+  const rest = rows.filter((r) => !urgent.includes(r))
+  return (
+    <div className="lay">
+      {[urgent, rest].map((list, i) => list.length > 0 && (
+        <ul key={i} className={i ? 'rest' : 'urgent'}>
+          {list.map(({ p, status }) => {
+            const d = describe(p, status, today)
+            const day = planDay(p, today)
+            const seen = status !== 'taken' && status !== 'waiting' && i === 1
+            return (
+              <li key={p.id}>
+                <button className={`row s-${status}`} onClick={() => onOpen(p.id)}>
+                  <span className="sr">{p.name}, day {day}. </span>
+                  <span className="slot" data-pack={`${p.id}:${Math.floor((day - 1) / PACK_SIZE)}`} data-mode={i ? 'lie' : 'up'} />
+                  <span className="say">
+                    <strong>{seen ? 'Contacted today' : d.title}</strong>
+                    <span>{d.note}</span>
+                  </span>
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      ))}
+    </div>
   )
 }
 

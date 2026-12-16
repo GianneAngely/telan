@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { createContext, useEffect, useState } from 'react'
 import { dayKey } from './plan'
 
 export const SUPPORTER = 'Wayan'
@@ -15,3 +15,6 @@ export const useToday = () => {
   }, [])
   return today
 }
+
+/** True while the packs are drawn as 3D objects. False gives the plain design with both sides at once. */
+export const Deep = createContext(false)
