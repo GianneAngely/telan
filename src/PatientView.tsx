@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { addDays, INTENSIVE_PACKS, PACK_SIZE, PACKS, PLAN_DAYS, planDay, reminderFile, tally } from './plan'
-import { Pack, SamplePhoto, shortDate } from './Pill'
+import { PACK_SIZE, PACKS, PLAN_DAYS, planDay, reminderFile, tally } from './plan'
+import { Journey, Pack, SamplePhoto } from './Pill'
 import { SYMPTOMS } from './symptoms'
 import { ME, update, usePatients } from './store'
 import { SUPPORTER, time, useToday } from './ui'
@@ -27,7 +27,6 @@ export function PatientView() {
   const me = usePatients().find((p) => p.id === ME)!
   const today = useToday()
   const [sheet, setSheet] = useState<Sheet>(null)
-  const [popped, setPopped] = useState<number>()
 
   const day = planDay(me, today)
   const dose = me.doses[today]
@@ -35,29 +34,26 @@ export function PatientView() {
   const pack = Math.floor((day - 1) / PACK_SIZE)
   const left = PLAN_DAYS - day + (dose ? 0 : 1)
 
-  const confirm = (photo: string | null) => {
-    const ok = update(me.id, (p) => ({
+  const confirm = (photo: string | null) =>
+    update(me.id, (p) => ({
       ...p,
       nudgedAt: null,
       doses: { ...p.doses, [today]: { at: new Date().toISOString(), photo } },
     }))
-    if (ok) setPopped(day)
-    return ok
-  }
-  const undo = () => {
+  const undo = () =>
     update(me.id, (p) => {
       const { [today]: _, ...doses } = p.doses
       return { ...p, doses }
     })
-    setPopped(undefined)
-  }
 
   return (
     <section className="patient" aria-label="Patient view">
-      <p className="hello">{greeting()}, {me.name}</p>
-      <h1>
-        Day {day} <small>of {PLAN_DAYS}</small>
-      </h1>
+      <div className="top">
+        <p className="hello">{greeting()}, {me.name}</p>
+        <h1>
+          Day {day} <small>of {PLAN_DAYS}</small>
+        </h1>
+      </div>
 
       {me.nudgedAt && !dose && (
         <p className="nudge" role="status">
@@ -65,13 +61,7 @@ export function PatientView() {
         </p>
       )}
 
-      <div className="pack-head">
-        <strong>Pack {pack + 1} of {PACKS}</strong>
-        <span>
-          {shortDate(addDays(me.start, pack * PACK_SIZE))} to {shortDate(addDays(me.start, (pack + 1) * PACK_SIZE - 1))}
-        </span>
-      </div>
-      <Pack patient={me} index={pack} today={today} popDay={popped} />
+      <Pack patient={me} index={pack} today={today} printed />
 
       <div className="act" aria-live="polite">
         {dose ? (
@@ -87,15 +77,7 @@ export function PatientView() {
         )}
       </div>
 
-      <div className="journey" aria-label={`Pack ${pack + 1} of ${PACKS}. ${missed} past doses not confirmed.`}>
-        {Array.from({ length: PACKS }, (_, i) => (
-          <span key={i} className={i < INTENSIVE_PACKS ? 'intensive' : ''}>
-            <i style={{ width: `${Math.min(100, Math.max(0, ((day - (dose ? 0 : 1) - i * PACK_SIZE) / PACK_SIZE) * 100))}%` }} />
-          </span>
-        ))}
-        <em>First 2 months</em>
-        <em>Next 4 months</em>
-      </div>
+      <Journey patient={me} today={today} label={`Pack ${pack + 1} of ${PACKS}. ${missed} past doses not confirmed.`} />
 
       <div className="pair">
         <button onClick={() => setSheet('feel')}>Report how I feel</button>

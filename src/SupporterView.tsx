@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import {
-  contactedToday, dayKey, missedRun, openUrgentReport, PACKS, PLAN_DAYS, planDay, statusOf, tally,
+  addDays, contactedToday, dayKey, missedRun, openUrgentReport, PACKS, PLAN_DAYS, planDay, statusOf, tally,
   type Contact, type Patient, type Status,
 } from './plan'
-import { Pack, SamplePhoto, shortDate, Strip } from './Pill'
+import { Pack, Pill, SamplePhoto, shortDate, Strip } from './Pill'
 import { isUrgent } from './symptoms'
 import { update, usePatients } from './store'
 import { SUPPORTER, time, useToday } from './ui'
@@ -32,6 +32,7 @@ export function SupporterView() {
 
   return (
     <section className="supporter" aria-label="Treatment supporter view">
+      <div className="board">
       {open ? (
         <Detail p={open} today={today} onBack={() => setOpenId(undefined)} />
       ) : (
@@ -42,7 +43,12 @@ export function SupporterView() {
           </h1>
           <div className="cols" aria-hidden="true">
             <span />
-            <span>Last 14 days, today on the right</span>
+            <div>
+              Last 14 days, today on the right
+              <div className="dates">
+                {Array.from({ length: 14 }, (_, i) => <span key={i}>{Number(addDays(today, i - 13).slice(8))}</span>)}
+              </div>
+            </div>
             <span />
           </div>
           <ul className="rows">
@@ -67,20 +73,14 @@ export function SupporterView() {
             })}
           </ul>
           <p className="legend">
-            <Pill3 /> A pill left in the strip is a day nobody confirmed.
+            <Pill state="missed" /> A pill left in the strip is a day nobody confirmed.
           </p>
         </>
       )}
+      </div>
     </section>
   )
 }
-
-const Pill3 = () => (
-  <svg viewBox="0 0 40 40" className="pill is-missed" aria-hidden="true">
-    <g className="tablet"><circle className="body" cx="20" cy="20" r="11" /><path className="score" d="M12.5 20h15" /></g>
-    <circle className="ring" cx="20" cy="20" r="17.5" />
-  </svg>
-)
 
 function Detail({ p, today, onBack }: { p: Patient; today: string; onBack: () => void }) {
   const status = statusOf(p, today, isUrgent)

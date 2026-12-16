@@ -3,7 +3,6 @@
 export const PACK_SIZE = 28
 export const PACKS = 6
 export const PLAN_DAYS = PACK_SIZE * PACKS // 168 daily doses
-export const INTENSIVE_PACKS = 2
 
 export type Dose = { at: string; photo: string | null } // photo null = illustrated sample
 export type Report = { at: string; symptom: string }

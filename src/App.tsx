@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { PatientView } from './PatientView'
 import { SupporterView } from './SupporterView'
+import { FoilDefs } from './Pill'
 import { reset } from './store'
 import { LEAFLET, NHS } from './symptoms'
 
@@ -20,13 +21,10 @@ export default function App() {
 
   return (
     <div className="app" data-side={side}>
+      <FoilDefs />
       <header>
         <strong className="brand">Telan</strong>
         <span className="sample">Sample data<span>, no real patients</span></span>
-        <nav className="sides" aria-label="Choose a side">
-          <button aria-pressed={side === 'patient'} onClick={() => setSide('patient')}>Patient</button>
-          <button aria-pressed={side === 'supporter'} onClick={() => setSide('supporter')}>Supporter</button>
-        </nav>
         <button className="link" onClick={() => about.current?.showModal()}>About</button>
         <button className="link" onClick={() => { reset(); setRound(round + 1) }}>Reset</button>
       </header>
@@ -34,6 +32,16 @@ export default function App() {
         <PatientView />
         <SupporterView />
       </main>
+      <nav className="sides" aria-label="Choose a side">
+        <button aria-pressed={side === 'patient'} onClick={() => setSide('patient')}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="M7.5 9.5h.01M12 9.5h.01M16.5 9.5h.01M7.5 14.5h.01M12 14.5h.01M16.5 14.5h.01" strokeWidth="2.8" /></svg>
+          Patient
+        </button>
+        <button aria-pressed={side === 'supporter'} onClick={() => setSide('supporter')}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.5" /><path d="M2.5 19.5c.5-4 3-6 6.5-6s6 2 6.5 6M15.5 5.300a3.5 3.5 0 0 1 0 6.400M18 14.200c2 .8 3.200 2.600 3.5 5.300" /></svg>
+          Supporter
+        </button>
+      </nav>
 
       <dialog ref={about} className="about" onClick={(e) => e.target === about.current && about.current?.close()}>
         <div className="sheet-in">
