@@ -16,5 +16,5 @@ export const useToday = () => {
   return today
 }
 
-/** True while the packs are drawn as 3D objects. False gives the plain design with both sides at once. */
+/** True while the packs are drawn as 3D objects. False draws them flat instead. */
 export const Deep = createContext(false)

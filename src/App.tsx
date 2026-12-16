@@ -1,81 +1,97 @@
-import { useRef, useState } from 'react'
-import { PatientView } from './PatientView'
-import { SupporterView } from './SupporterView'
+import { useEffect, useRef, useState } from 'react'
+import { Feel, History, Today } from './PatientView'
+import { Board, Detail, People, useRows } from './SupporterView'
+import { More } from './More'
+import { Sheets } from './Sheets'
 import { FoilDefs } from './Pill'
 import { canDraw, Table } from './Table'
-import { reset } from './store'
-import { LEAFLET, NHS } from './symptoms'
+import { Icon, type IconName } from './Icon'
+import { back, go, open, useNav, useToast, type Role, type Tab } from './nav'
+import { usePatients } from './store'
 import { Deep } from './ui'
 
-const SOURCES = [
-  { label: 'WHO fact sheet, Tuberculosis (12 November 2026)', url: 'https://www.who.int/news-room/fact-sheets/detail/tuberculosis' },
-  { label: 'WHO, Global tuberculosis report 2026', url: 'https://www.who.int/teams/global-programme-on-tuberculosis-and-lung-health/tb-reports/global-tuberculosis-report-2026' },
-  { label: 'WHO operational handbook, drug-susceptible TB treatment', url: 'https://iris.who.int/server/api/core/bitstreams/6726d650-9a19-46b4-8dbb-3ea8108f60fe/content' },
-  LEAFLET,
-  NHS,
-]
+const TABS: Record<Role, { tab: Tab; label: string; icon: IconName }[]> = {
+  patient: [
+    { tab: 'today', label: 'Today', icon: 'today' },
+    { tab: 'history', label: 'History', icon: 'history' },
+    { tab: 'feel', label: 'How I feel', icon: 'feel' },
+    { tab: 'more', label: 'More', icon: 'more' },
+  ],
+  supporter: [
+    { tab: 'today', label: 'Today', icon: 'today' },
+    { tab: 'patients', label: 'Patients', icon: 'patients' },
+    { tab: 'more', label: 'More', icon: 'more' },
+  ],
+}
 
 export default function App() {
   const [deep, setDeep] = useState(canDraw)
-  const [dosing, setDosing] = useState(false)
-  // The 3D table shows one side at a time. The plain design shows both on wide screens, one on phones.
-  const [side, setSide] = useState<'patient' | 'supporter'>('patient')
-  const [round, setRound] = useState(0)
-  const about = useRef<HTMLDialogElement>(null)
+  const { role, tab, who, sheet } = useNav()
+  const toast = useToast()
+  const patient = usePatients().find((p) => p.id === who)
+  const need = useRows().filter((r) => r.need).length
+  const title = patient?.name ?? TABS[role].find((t) => t.tab === tab)!.label
+
+  // Opening a patient moves focus to the new title. Going back returns it to the row that was used.
+  const heading = useRef<HTMLHeadingElement>(null)
+  const before = useRef<string>(undefined)
+  useEffect(() => {
+    document.title = `${title} - Telan`
+    if (who) heading.current?.focus({ preventScroll: true })
+    else if (before.current) document.querySelector<HTMLElement>(`[data-id="${before.current}"]`)?.focus({ preventScroll: true })
+    before.current = who
+  }, [title, who])
 
   return (
     <Deep value={deep}>
-    <div className={deep ? 'app deep' : 'app'} data-side={side}>
-      {deep && <Table dent={dosing} onPress={() => setDosing(true)} onFail={() => setDeep(false)} />}
-      <FoilDefs />
-      <header>
-        <strong className="brand">Telan</strong>
-        <span className="sample">Sample data<span>, no real patients</span></span>
-        <button className="link" onClick={() => about.current?.showModal()}>About</button>
-        <button className="link" onClick={() => { reset(); setRound(round + 1) }}>Reset</button>
-      </header>
-      <main key={round}>
-        <PatientView dosing={dosing} setDosing={setDosing} />
-        <SupporterView />
-      </main>
-      <nav className="sides" aria-label="Choose a side">
-        <button aria-pressed={side === 'patient'} onClick={() => setSide('patient')}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="M7.5 9.5h.01M12 9.5h.01M16.5 9.5h.01M7.5 14.5h.01M12 14.5h.01M16.5 14.5h.01" strokeWidth="2.8" /></svg>
-          Patient
-        </button>
-        <button aria-pressed={side === 'supporter'} onClick={() => setSide('supporter')}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.5" /><path d="M2.5 19.5c.5-4 3-6 6.5-6s6 2 6.5 6M15.5 5.300a3.5 3.5 0 0 1 0 6.400M18 14.200c2 .8 3.200 2.600 3.5 5.300" /></svg>
-          Supporter
-        </button>
-      </nav>
-
-      <dialog ref={about} className="about" onClick={(e) => e.target === about.current && about.current?.close()}>
-        <div className="sheet-in">
-          <h2>Six months, one pill pack at a time</h2>
-          <p>
-            About 10.6 million people fell ill with tuberculosis in 2025 and 1.13 million died. One in ten of those who fell
-            ill lives in Indonesia, second only to India. TB is curable, but the medicine has to be taken every day for
-            months, and stopping early can make the bacteria resistant.
-          </p>
-          <p>
-            WHO guidance relies on a treatment supporter who sees the patient daily, in person or by video. In Indonesia
-            that person is the PMO, Pengawas Menelan Obat. Telan, the Indonesian word for “swallow”, gives the pair one shared pill pack.
-          </p>
-          <p>
-            <strong>What this is not.</strong> Telan records and reminds. It gives no medical advice and does not diagnose or
-            change treatment. The 168-day plan is a sample of the common six-month course; a real plan comes from a clinic.
-          </p>
-          <p>
-            <strong>Your data.</strong> This prototype has no server. Photos and records stay in this browser, so both sides
-            run on one device here. Every patient is invented.
-          </p>
-          <ul>
-            {SOURCES.map((s) => <li key={s.url}><a href={s.url} target="_blank" rel="noreferrer">{s.label}</a></li>)}
-          </ul>
-          <button className="link close" onClick={() => about.current?.close()}>Close</button>
+      <div className={deep ? 'app deep' : 'app'} data-role={role} data-tab={who ? 'detail' : tab}>
+        {deep && <Table dent={sheet === 'dose'} onPress={() => open('dose')} onFail={() => setDeep(false)} />}
+        <FoilDefs />
+        <div className="rail">
+          <strong className="brand">Telan</strong>
+          <Roles role={role} />
+          <nav className="tabs" aria-label={role === 'patient' ? 'Patient' : 'Supporter'}>
+            {TABS[role].map((t) => (
+              <button key={t.tab} aria-current={t.tab === tab ? 'page' : undefined} onClick={() => go({ tab: t.tab })}>
+                <span className="mark">
+                  <Icon name={t.icon} />
+                  {role === 'supporter' && t.tab === 'today' && need > 0 && <b aria-hidden="true">{need}</b>}
+                </span>
+                {t.label}
+              </button>
+            ))}
+          </nav>
+          <p className="sample">Sample data, no real patients</p>
         </div>
-      </dialog>
-    </div>
+        <header className="bar">
+          {who && <button className="round" aria-label="Back" onClick={back}><Icon name="back" /></button>}
+          <div>
+            <h1 ref={heading} tabIndex={-1}>{title}</h1>
+            <p className="sample">Sample data</p>
+          </div>
+          {!who && <Roles role={role} />}
+        </header>
+        <main key={`${role} ${tab} ${who ?? ''}`}>
+          {patient ? <Detail p={patient} />
+            : tab === 'history' ? <History />
+            : tab === 'feel' ? <Feel />
+            : tab === 'patients' ? <People />
+            : tab === 'more' ? <More />
+            : role === 'patient' ? <Today /> : <Board />}
+        </main>
+        <Sheets />
+        <div className="toast" role="status">{toast && <p key={toast.id}>{toast.text}</p>}</div>
+      </div>
     </Deep>
+  )
+}
+
+/** The demo runs both people on one device, so changing sides stays one tap away. */
+function Roles({ role }: { role: Role }) {
+  return (
+    <div className="roles" role="group" aria-label="Viewing as">
+      <button aria-pressed={role === 'patient'} onClick={() => role !== 'patient' && go({ role: 'patient', tab: 'today' })}>Patient</button>
+      <button aria-pressed={role === 'supporter'} onClick={() => role !== 'supporter' && go({ role: 'supporter', tab: 'today' })}>Supporter</button>
+    </div>
   )
 }

@@ -1,5 +1,5 @@
 import { useContext } from 'react'
-import { addDays, cellState, PACK_SIZE, PACKS, planDay, type CellState, type Patient } from './plan'
+import { addDays, cellState, PACK_SIZE, PACKS, type CellState, type Patient } from './plan'
 import { Deep } from './ui'
 
 const WORDS: Record<CellState, string> = {
@@ -149,22 +149,15 @@ export function Pack({ patient, index, today, printed }: { patient: Patient; ind
   )
 }
 
-/** All six packs at a glance. */
-export function Journey({ patient, today, label }: { patient: Patient; today: string; label: string }) {
-  const now = Math.floor((planDay(patient, today) - 1) / PACK_SIZE)
+/** One pack as a small drawing. */
+export function Mini({ patient, index, today }: { patient: Patient; index: number; today: string }) {
   return (
-    <div className="journey" role="img" aria-label={label}>
-      {Array.from({ length: PACKS }, (_, p) => (
-        <svg key={p} viewBox="0 0 58 34" className={p === now ? 'now' : undefined}>
-          <rect className="sheet-bg" x=".75" y=".75" width="56.5" height="32.5" rx="3.5" />
-          {Array.from({ length: PACK_SIZE }, (_, i) => (
-            <circle key={i} className={`dot d-${cellState(patient, p * PACK_SIZE + i + 1, today)}`} cx={8 + (i % 7) * 7} cy={6.5 + Math.floor(i / 7) * 7} r="2.35" />
-          ))}
-        </svg>
+    <svg className="mini" viewBox="0 0 58 34" aria-hidden="true">
+      <rect x=".75" y=".75" width="56.5" height="32.5" rx="3.5" />
+      {Array.from({ length: PACK_SIZE }, (_, i) => (
+        <circle key={i} className={`d-${cellState(patient, index * PACK_SIZE + i + 1, today)}`} cx={8 + (i % 7) * 7} cy={6.5 + Math.floor(i / 7) * 7} r="2.35" />
       ))}
-      <em>First 2 months</em>
-      <em>Next 4 months</em>
-    </div>
+    </svg>
   )
 }
 

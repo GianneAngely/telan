@@ -22,21 +22,23 @@ The interface is a pill pack, drawn in 3D on one table. A dose that was taken le
 
 **Patient**
 
-- Holds today's pill or uses the button, photographs the pills in the hand, swallows them, and watches today's pill leave the pack. Undo puts it back
-- Reports a symptom in two taps and gets wording taken from published patient leaflets
-- Adds a daily alarm to the phone's own calendar. It only says "Daily reminder", because stigma can keep people from finishing treatment [6]
+- **Today:** holds today's pill or uses the button, photographs the pills in the hand, swallows them, and watches today's pill leave the pack. Undo puts it back
+- **History:** goes through all six packs, with past photos, reports and contacts
+- **How I feel:** reports a symptom in two taps and gets wording taken from published patient leaflets
+- **More:** adds a daily alarm to the phone's own calendar. It only says "Daily reminder", because stigma can keep people from finishing treatment [6]
 
 **Treatment supporter**
 
-- Sees everybody's current pack on the table, with the people who need attention lifted to the front: urgent symptom first, then two or more missed days in a row
+- **Today:** sees the people who need attention first: urgent symptom, then two or more missed days in a row. Wide screens lay everybody's pack on one table, phones show a list
+- **Patients:** finds anybody by name, with their last 14 days
 - Opens one person to see all 168 days, recent photos, symptom reports and contacts
-- Logs a call, a visit or a clinic trip, or sends a nudge
+- Logs a call, a visit or a clinic trip, or sends a nudge, without scrolling
 
-One switch moves between the two sides. Two windows in the same browser stay in step.
+Telan behaves like an installed app: bottom tabs on phones and a rail on wide screens, sheets that close with the back button, and an install entry under More where the browser offers it. The demo runs both people on one device, so a Patient and Supporter switch stays at the top. Two windows in the same browser stay in step.
 
 ### Without 3D
 
-Devices without WebGL 2, or too slow for it, get a plain design with the same features. Add `?simple` to the address to see it. On wide screens it shows both sides at once. The 3D scene also follows the reduced motion setting. Every day of every pack is in the page as text, and everything works from the keyboard.
+Devices without WebGL 2, or too slow for it, get the same app with flat packs. Add `?simple` to the address to see it. The 3D scene also follows the reduced motion setting. Every day of every pack is in the page as text, and everything works from the keyboard.
 
 ## No real patient data
 
@@ -67,9 +69,11 @@ npm run build
 | `src/plan.test.ts` | Tests for those rules |
 | `src/symptoms.ts` | Symptom wording with its source |
 | `src/store.ts` | Sample data and local storage |
-| `src/PatientView.tsx`, `src/SupporterView.tsx` | The two sides |
+| `src/App.tsx`, `src/nav.ts` | The app shell, and navigation through the browser history |
+| `src/PatientView.tsx`, `src/SupporterView.tsx`, `src/Records.tsx` | The screens of both sides |
+| `src/Sheets.tsx`, `src/More.tsx` | Every sheet, and the More screen |
 | `src/scene.ts`, `src/Table.tsx` | The 3D packs, fitted into the page layout and loaded on demand |
-| `src/Pill.tsx` | The pill pack of the plain design, and the text version of each pack |
+| `src/Pill.tsx` | The flat pill pack, and the text version of each pack |
 
 ## Built with
 

@@ -269,7 +269,7 @@ const aim = new T.PerspectiveCamera(26, 1, 1, 120), ray = new T.Raycaster()
 const eye = new T.Vector3(), look = new T.Vector3(), eye0 = new T.Vector3(), look0 = new T.Vector3(), lookTo = new T.Vector3()
 let camAt = -1e5
 const setView = (mode: string, t: number) => {
-  eye0.copy(eye); look0.copy(look); camAt = first ? -1e5 : t
+  eye0.copy(eye); look0.copy(look); camAt = first || !view ? -1e5 : t
   const near = mode === 'hero'
   if (tall) { aim.position.set(0, near ? 24.5 : 37, near ? 9 : 14); lookTo.set(0, 0, .55) }
   else { aim.position.set(0, near ? 16.4 : 21.5, near ? 9.6 : 15); lookTo.set(0, 0, .2) }
@@ -284,7 +284,7 @@ const onPlane = (x: number, y: number, h: number, out: T.Vector3) => {
 const LIE = new T.Quaternion(), TURN = new T.Quaternion(), v = new T.Vector3(), b3 = new T.Vector3()
 /** Places a pack so that, seen from the resting camera, it sits inside one rectangle of the page. */
 const fit = (r: DOMRect, mode: string, n: number, out: Pose) => {
-  const height = mode === 'hero' ? 1.5 : mode === 'up' ? 3 : .12
+  const height = mode === 'hero' ? 1.5 : mode === 'up' ? 3 : .4 // clear of the table, or it would show through the torn holes
   const tilt = mode === 'hero' ? (tall ? .08 : .13) : mode === 'up' ? (tall ? .16 : .3) : 0
   const turn = mode === 'hero' ? (tall ? .04 : -.1) : mode === 'up' ? [.06, 0, -.06][n % 3] : [.05, -.04, .03, -.05][n % 4]
   out.q.copy(TURN.setFromEuler(new T.Euler(0, turn, 0))).multiply(LIE.setFromEuler(new T.Euler(-Math.PI / 2 + tilt, 0, 0)))
@@ -391,12 +391,13 @@ const refresh = () => {
 /* ---- The loop ---- */
 let heroKey = ''
 const mouse = new T.Vector2(), sway = new T.Vector2()
-let lastMove = -1e5, last = performance.now(), raf = 0, tick = 0, slow = 0, count = 0, seenRects = ''
+let scrolled = -1e5, lastMove = -1e5, last = performance.now(), raf = 0, tick = 0, slow = 0, count = 0, seenRects = ''
 const move = (e: PointerEvent) => { if (e.pointerType === 'mouse') { mouse.set((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1); lastMove = performance.now() } }
 const down = (e: PointerEvent) => { const b = (e.target as Element).closest?.('[data-press]'); if (b && e.button === 0) holding = true }
 const up = () => (holding = false)
 const lost = (e: Event) => { e.preventDefault(); on.fail() }
-addEventListener('pointermove', move); addEventListener('pointerdown', down); addEventListener('pointerup', up); addEventListener('pointercancel', up)
+const scroll = () => (scrolled = performance.now())
+addEventListener('scroll', scroll, true); addEventListener('pointermove', move); addEventListener('pointerdown', down); addEventListener('pointerup', up); addEventListener('pointercancel', up)
 el.addEventListener('webglcontextlost', lost)
 
 const size = () => {
@@ -406,7 +407,7 @@ const size = () => {
 }
 addEventListener('resize', size)
 const ease = (x: number) => 1 - Math.pow(1 - x, 4)
-const to = pose(), LAST = 1300
+const to = pose(), LAST = 1000
 
 const frame = (t: number) => {
   raf = requestAnimationFrame(frame); tick++
@@ -439,7 +440,7 @@ const frame = (t: number) => {
     const n = wanted.findIndex((w) => w.key === k.key), w = wanted[n], place = w ? view + w.mode : 'gone'
     if (w) fit(w.r, w.mode, n, to)
     const x = w ? w.r.x + w.r.width / 2 : 0, y = w ? w.r.y + w.r.height / 2 : 0
-    if (place !== k.place || (w && Math.hypot(x - k.x, y - k.y) > 60)) {
+    if (place !== k.place || (w && t - scrolled > 120 && Math.hypot(x - k.x, y - k.y) > 60)) {
       const hidden = !k.g.visible
       if (hidden && w) { copy(k.now, to); if (k.place) k.now.p.x += 30 * (to.p.x < 0 ? -1 : 1) }
       copy(k.from, k.now); k.at = first || calm ? -1e5 : t + (w && view === 'table' ? n * 45 : 0); k.place = place; k.g.visible = true
@@ -499,7 +500,7 @@ const frame = (t: number) => {
       pad.style.cssText = `width:${d}px;height:${d}px;transform:translate(${px - d / 2}px,${py - d / 2}px)`
     }
   }
-  if (first && packs.size) { first = false; el.dataset.ready = '1' }
+  if (first && (packs.size || !wanted.length)) { first = false; el.dataset.ready = '1' }
 }
 size(); raf = requestAnimationFrame(frame)
 
@@ -510,7 +511,7 @@ return {
   dent(on: boolean) { dent = on },
   dispose() {
     cancelAnimationFrame(raf); document.documentElement.classList.remove('lean'); removeEventListener('resize', size)
-    removeEventListener('pointermove', move); removeEventListener('pointerdown', down); removeEventListener('pointerup', up); removeEventListener('pointercancel', up)
+    removeEventListener('scroll', scroll, true); removeEventListener('pointermove', move); removeEventListener('pointerdown', down); removeEventListener('pointerup', up); removeEventListener('pointercancel', up)
     el.removeEventListener('webglcontextlost', lost); renderer.dispose()
   },
 }
