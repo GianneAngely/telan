@@ -34,7 +34,7 @@ The interface is a pill pack, drawn in 3D on one table. A dose that was taken le
 - Opens one person to see all 168 days, recent photos, symptom reports and contacts
 - Logs a call, a visit or a clinic trip, or sends a nudge, without scrolling
 
-Telan behaves like an installed app: bottom tabs on phones and a rail on wide screens, sheets that close with the back button, and an install entry under More where the browser offers it. The demo runs both people on one device, so a Patient and Supporter switch stays at the top. Two windows in the same browser stay in step.
+Telan behaves like an installed app: bottom tabs on phones and a rail on wide screens, sheets that close with the back button, and an install entry under More where the browser offers it. The demo runs both people on one device, so a Patient and Supporter switch stays at the top. Two windows in the same browser stay in step. After one visit it also opens without a signal.
 
 ### Without 3D
 
