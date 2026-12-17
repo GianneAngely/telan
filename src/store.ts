@@ -3,7 +3,7 @@ import { addDays, dayKey, type Patient } from './plan'
 
 // Everything lives in this browser. Nothing is sent anywhere.
 const KEY = 'telan-v1'
-export const ME = 'ayu'
+export const ME = 'amara'
 
 const at = (key: string, time: string) => new Date(`${key}T${time}:00`).toISOString()
 
@@ -32,27 +32,33 @@ export const seed = (now: Date): Patient[] => {
     return { id, name, place, start, doses, reports: [], contacts: [], nudgedAt: null, ...extra }
   }
   return [
-    make('ayu', 'Ayu', 'Sample village 1', 34, [4], false),
-    make('bima', 'Bima', 'Sample village 2', 75, [1, 2, 31], false),
-    make('citra', 'Citra', 'Sample village 1', 121, [64], true),
-    make('dewa', 'Dewa', 'Sample village 3', 17, [], true, {
+    make('amara', 'Amara', 'Sample community 1', 34, [4], false),
+    make('mateo', 'Mateo', 'Sample community 2', 75, [1, 2, 31], false),
+    make('mei', 'Mei', 'Sample community 1', 121, [64], true),
+    make('omar', 'Omar', 'Sample community 3', 17, [], true, {
       reports: [{ at: at(ago(3), '09:20'), symptom: 'Orange or red urine' }],
     }),
-    make('eka', 'Eka', 'Sample village 2', 48, [20], false, {
+    make('priya', 'Priya', 'Sample community 2', 48, [20], false, {
       reports: [{ at: at(ago(1), '19:05'), symptom: 'Yellow eyes or skin' }],
     }),
-    make('fajar', 'Fajar', 'Sample village 4', 93, [1, 2, 3, 4, 40, 41], false, {
+    make('tomas', 'Tomas', 'Sample community 4', 93, [1, 2, 3, 4, 40, 41], false, {
       contacts: [{ at: at(ago(1), '16:30'), how: 'Called' }],
     }),
-    make('gita', 'Gita', 'Sample village 3', 160, [99], true),
-    make('hadi', 'Hadi', 'Sample village 4', 6, [], false),
+    make('grace', 'Grace', 'Sample community 3', 160, [99], true),
+    make('noor', 'Noor', 'Sample community 4', 6, [], false),
   ]
+}
+
+/** Saved records keep everything that was logged and take the current sample names. The order never changes. */
+export const rename = (saved: Patient[], now: Date): Patient[] => {
+  const fresh = seed(now)
+  return saved.map((p, i) => ({ ...p, id: fresh[i].id, name: fresh[i].name, place: fresh[i].place }))
 }
 
 const read = (): Patient[] => {
   try {
     const raw = localStorage.getItem(KEY)
-    if (raw) return JSON.parse(raw)
+    if (raw) return rename(JSON.parse(raw), new Date())
   } catch {
     // Storage blocked or unreadable: fall through to fresh sample data.
   }

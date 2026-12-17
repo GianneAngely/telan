@@ -37,7 +37,7 @@ export function Board() {
   const need = rows.filter((r) => r.need)
   return (
     <div className="board">
-      <p className="hello">{SUPPORTER}, treatment supporter (PMO in Indonesia)</p>
+      <p className="hello">{SUPPORTER}, treatment supporter</p>
       <h2 className="count">
         {need.length === 0 ? 'Nobody needs a call right now' : `${need.length} ${need.length === 1 ? 'person needs' : 'people need'} you today`}
       </h2>

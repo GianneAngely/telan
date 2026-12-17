@@ -9,8 +9,8 @@ import { useToday } from './ui'
 
 const SOURCES = [
   { label: 'WHO fact sheet, Tuberculosis (12 November 2026)', url: 'https://www.who.int/news-room/fact-sheets/detail/tuberculosis' },
-  { label: 'WHO, Global tuberculosis report 2026', url: 'https://www.who.int/teams/global-programme-on-tuberculosis-and-lung-health/tb-reports/global-tuberculosis-report-2026' },
   { label: 'WHO operational handbook, drug-susceptible TB treatment', url: 'https://iris.who.int/server/api/core/bitstreams/6726d650-9a19-46b4-8dbb-3ea8108f60fe/content' },
+  { label: 'WHO operational handbook, TB care and support', url: 'https://iris.who.int/server/api/core/bitstreams/b5f0a3f4-ba87-4e05-9210-c5ad031cead2/content' },
   LEAFLET,
   NHS,
 ]
@@ -196,13 +196,13 @@ function About() {
     <>
       <Title>Six months, one pill pack at a time</Title>
       <p>
-        About 10.6 million people fell ill with tuberculosis in 2025 and 1.13 million died. One in ten of those who fell
-        ill lives in Indonesia, second only to India. TB is curable, but the medicine has to be taken every day for
-        months, and stopping early can make the bacteria resistant.
+        About 10.6 million people worldwide fell ill with tuberculosis in 2025 and 1.13 million died. TB is curable, but the
+        medicine has to be taken every day for months, and stopping early can make the bacteria resistant.
       </p>
       <p>
-        WHO guidance relies on a treatment supporter who sees the patient daily, in person or by video. In Indonesia
-        that person is the PMO, Pengawas Menelan Obat. Telan, the Indonesian word for “swallow”, gives the pair one shared pill pack.
+        WHO guidance relies on a treatment supporter who sees the patient daily, in person or by video. This can be a
+        health worker or a trained person from the community. Telan gives the pair one shared pill pack. Its name is the
+        Indonesian word for “swallow”.
       </p>
       <p>
         <strong>What this is not.</strong> Telan records and reminds. It gives no medical advice and does not diagnose or

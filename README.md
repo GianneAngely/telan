@@ -4,17 +4,17 @@ A daily dose companion for people on tuberculosis treatment, and for the treatme
 
 Live demo: https://gianneangely.github.io/telan/
 
-![Ayu's pill pack, day 34 of 168](docs/patient.png)
+![Amara's pill pack, day 34 of 168](docs/patient.png)
 
 ![The treatment supporter's table, with the packs that need attention lifted to the front](docs/supporter.png)
 
-*Telan* is the Indonesian word for "swallow". In Indonesia a treatment supporter is called a PMO, *Pengawas Menelan Obat*.
+*Telan* is the Indonesian word for "swallow".
 
 ## The problem
 
-About 10.6 million people fell ill with TB in 2025 and 1.13 million died. Indonesia carries about 10% of the world's cases, second only to India [1][2]. TB is curable, but the medicine must be taken every day for four to six months, and stopping early can make the bacteria resistant [1].
+About 10.6 million people worldwide fell ill with TB in 2025 and 1.13 million died [1]. TB is curable, but the medicine must be taken every day for four to six months, and stopping early can make the bacteria resistant [1].
 
-WHO guidance relies on a treatment supporter who sees the patient daily and passes concerns to the clinician. Video-supported treatment makes this possible from a distance [3]. Telan is a small, offline-ready take on that idea that uses a photo instead of a video.
+WHO guidance relies on a treatment supporter who sees the patient daily and passes concerns to the clinician [3]. This can be a health worker or a trained person from the community [2]. Video-supported treatment makes this possible from a distance [3]. Telan is a small, offline-ready take on that idea that uses a photo instead of a video.
 
 ## How it works
 
@@ -82,7 +82,7 @@ React, three.js, TypeScript, Vite, Vitest, GitHub Pages. Typefaces: Bricolage Gr
 ## Sources
 
 1. [WHO fact sheet, Tuberculosis, 12 November 2026](https://www.who.int/news-room/fact-sheets/detail/tuberculosis)
-2. [WHO, Global tuberculosis report 2026](https://www.who.int/teams/global-programme-on-tuberculosis-and-lung-health/tb-reports/global-tuberculosis-report-2026)
+2. [WHO operational handbook on tuberculosis, Module 4: tuberculosis care and support](https://iris.who.int/server/api/core/bitstreams/b5f0a3f4-ba87-4e05-9210-c5ad031cead2/content)
 3. [WHO operational handbook on tuberculosis, Module 4: drug-susceptible TB treatment](https://iris.who.int/server/api/core/bitstreams/6726d650-9a19-46b4-8dbb-3ea8108f60fe/content)
 4. [WHO-recommended patient information, isoniazid/rifampicin tablets, September 2025](https://extranet.who.int/prequal/key-resources/documents/tb085-75mg150mg-tablet-who-recommended-text-pil) (symptom wording)
 5. [University Hospitals Dorset NHS, Tuberculosis and your treatment](https://www.uhd.nhs.uk/uploads/about/docs/our_publications/patient_information_leaflets/respiratory/Tuberculosis-and-your-treatment.pdf) (vision symptoms)

@@ -1,7 +1,7 @@
 import { createContext, useEffect, useState } from 'react'
 import { dayKey } from './plan'
 
-export const SUPPORTER = 'Wayan'
+export const SUPPORTER = 'Daniel'
 
 export const time = (iso: string) =>
   new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
